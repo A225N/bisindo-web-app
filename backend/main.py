@@ -7,12 +7,13 @@ import cv2
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 import bisindo_core as core
 
 CONFIDENCE_THRESHOLD = 0.5
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = core.resource_path(str(BASE_DIR / "peraga_2_3_train_prominence_75.h5"))
+MODEL_PATH = core.resource_path(str(BASE_DIR / "best_fit.h5"))
 FRONTEND_FILE = BASE_DIR / "frontend" / "index.html"
 
 app = FastAPI(title="BISINDO Sign Detection API")
@@ -120,3 +121,6 @@ async def predict_video(
                 os.remove(tmp_path)
             except OSError:
                 pass
+
+FRONTEND_DIR = BASE_DIR / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
