@@ -99,48 +99,6 @@
       display: block;
     }
 
-    .overlay-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-      pointer-events: none;
-    }
-
-    .hand-pill {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      background: rgba(15, 23, 42, 0.78);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      pointer-events: none;
-    }
-
-    .hand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      transition: background 0.15s ease;
-    }
-
-    .hand-pill.detected {
-      color: #d1fae5;
-    }
-
-    .hand-pill.detected .hand-dot {
-      background: var(--success);
-    }
-
     .countdown-circle {
       position: absolute;
       top: 24px;
@@ -351,8 +309,8 @@
   <div class="app">
     <header class="header">
       <div>
-        <h1>KataBis</h1>
-        <p>Deteksi kata dalam Bahasa Isyarat Indonesia (BISINDO)</p>
+        <h1>BISINDO Sign Detection</h1>
+        <p>Deteksi kata Bahasa Isyarat Indonesia secara real-time</p>
       </div>
       <div id="statusBadge" class="badge">Memuat model...</div>
     </header>
@@ -361,15 +319,10 @@
       <section class="card">
         <div class="camera-wrap">
           <video id="video" autoplay playsinline muted></video>
-          <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
           <div id="countdownEl" class="countdown-circle">3</div>
           <div id="recEl" class="rec-pill">
             <span class="rec-dot"></span>
             <span>REC</span>
-          </div>
-          <div id="handPill" class="hand-pill">
-            <span class="hand-dot"></span>
-            <span id="handPillText">Memuat model</span>
           </div>
         </div>
       </section>
@@ -378,15 +331,10 @@
         <section class="card">
           <div class="section-title">Kontrol Perekaman</div>
           <button id="recordBtn" class="btn-record" disabled>Mulai Rekam (Spasi)</button>
-          <!-- <label class="switch-row">
-            <input id="autoTriggerToggle" type="checkbox" checked />
-            <span class="switch-track"></span>
-            <span>Deteksi Tangan Otomatis</span>
-          </label> -->
           <label class="switch-row">
             <input id="mirrorToggle" type="checkbox" checked />
             <span class="switch-track"></span>
-            <span>Pengguna Kidal</span>
+            <span>Mirror input ke model</span>
           </label>
         </section>
 
@@ -427,190 +375,28 @@
     </main>
   </div>
 
-  <script type="module">
-    import {
-      FilesetResolver,
-      HandLandmarker,
-    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-
-    // Selaras dengan parameter cam.py: countdown=0.0, capture_window=2.0, result_display=2.5
-    const AUTO_COUNTDOWN_MS = 0;
-    const MANUAL_COUNTDOWN_MS = 3000;
+  <script>
+    const COUNTDOWN_MS = 3000;
     const RECORD_MS = 2000;
-    const RESULT_DISPLAY_MS = 2500;
-    const DETECT_STREAK_REQUIRED = 2;
-    const CLEAR_STREAK_REQUIRED = 3;
-
-    const STATE_IDLE = "idle";
-    const STATE_COUNTDOWN = "countdown";
-    const STATE_RECORDING = "recording";
-    const STATE_PROCESSING = "processing";
-    const STATE_RESULT = "result";
 
     const videoEl = document.getElementById("video");
-    const overlayCanvas = document.getElementById("overlayCanvas");
-    const overlayCtx = overlayCanvas.getContext("2d");
     const badgeEl = document.getElementById("statusBadge");
     const recordBtn = document.getElementById("recordBtn");
-    // const autoTriggerToggle = document.getElementById("autoTriggerToggle");
     const mirrorToggle = document.getElementById("mirrorToggle");
     const countdownEl = document.getElementById("countdownEl");
     const recEl = document.getElementById("recEl");
-    const handPillEl = document.getElementById("handPill");
-    const handPillTextEl = document.getElementById("handPillText");
 
     const heroWordEl = document.getElementById("heroWord");
     const heroSubEl = document.getElementById("heroSub");
 
     let stream = null;
     let modelReady = false;
-    let handLandmarker = null;
-    let handDetectorReady = false;
-    let appState = STATE_IDLE;
-
-    // Edge-trigger state agar rekaman hanya jalan saat tangan BARU muncul
-    let waitingForHandClear = false;
-    let detectStreak = 0;
-    let clearStreak = 0;
-    let lastVideoTime = -1;
-    let lastDetectTs = 0;
+    let busy = false;
 
     function setBadge(text, bg, color = "#06281e") {
       badgeEl.textContent = text;
       badgeEl.style.background = bg;
       badgeEl.style.color = color;
-    }
-
-    function updateIdleBadge() {
-      if (!modelReady || appState !== STATE_IDLE) return;
-      if ( handDetectorReady) {
-        if (waitingForHandClear) {
-          setBadge("Turunkan tangan untuk tanda berikutnya", "#f59e0b", "#291900");
-        } else {
-          setBadge("Siap | Tunjukkan tangan untuk mulai", "#10b981", "#06281e");
-        }
-      } else {
-        setBadge("Siap | Tekan SPASI", "#10b981", "#06281e");
-      }
-    }
-
-    function drawHandLandmarks(landmarksList) {
-      if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
-        if (overlayCanvas.width !== videoEl.videoWidth || overlayCanvas.height !== videoEl.videoHeight) {
-          overlayCanvas.width = videoEl.videoWidth;
-          overlayCanvas.height = videoEl.videoHeight;
-        }
-      }
-      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-
-      if (!landmarksList || landmarksList.length === 0) return;
-
-      const w = overlayCanvas.width;
-      const h = overlayCanvas.height;
-      const connections = HandLandmarker.HAND_CONNECTIONS || [];
-
-      overlayCtx.lineWidth = 2;
-      overlayCtx.strokeStyle = "#38bdf8";
-      overlayCtx.fillStyle = "#10b981";
-
-      for (const landmarks of landmarksList) {
-        for (const conn of connections) {
-          const a = landmarks[conn.start];
-          const b = landmarks[conn.end];
-          if (!a || !b) continue;
-          overlayCtx.beginPath();
-          overlayCtx.moveTo(a.x * w, a.y * h);
-          overlayCtx.lineTo(b.x * w, b.y * h);
-          overlayCtx.stroke();
-        }
-
-        for (const pt of landmarks) {
-          overlayCtx.beginPath();
-          overlayCtx.arc(pt.x * w, pt.y * h, 3.5, 0, Math.PI * 2);
-          overlayCtx.fill();
-        }
-      }
-    }
-
-    async function initHandDetector() {
-      try {
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-        );
-        const modelUrl =
-          "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-        try {
-          handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
-          });
-        } catch (_) {
-          handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
-          });
-        }
-
-        handDetectorReady = true;
-        handPillTextEl.textContent = "Menunggu tangan...";
-        updateIdleBadge();
-        requestAnimationFrame(handDetectionLoop);
-      } catch (err) {
-        console.warn("Gagal memuat detektor tangan:", err);
-        handPillTextEl.textContent = "Deteksi tangan nonaktif (pakai Spasi)";
-        // autoTriggerToggle.checked = false;
-        // autoTriggerToggle.disabled = true;
-        updateIdleBadge();
-      }
-    }
-
-    function handDetectionLoop() {
-      if (!handLandmarker) return;
-
-      if (videoEl.readyState >= 2 && videoEl.currentTime !== lastVideoTime) {
-        lastVideoTime = videoEl.currentTime;
-        const nowMs = Math.max(performance.now(), lastDetectTs + 1);
-        lastDetectTs = nowMs;
-
-        const result = handLandmarker.detectForVideo(videoEl, nowMs);
-        const hands = result?.landmarks || [];
-        const hasHand = hands.length > 0;
-
-        drawHandLandmarks(hands);
-
-        if (hasHand) {
-          handPillEl.classList.add("detected");
-          handPillTextEl.textContent = `Tangan terdeteksi (${hands.length})`;
-          detectStreak += 1;
-          clearStreak = 0;
-        } else {
-          handPillEl.classList.remove("detected");
-          handPillTextEl.textContent = "Tidak ada tangan";
-          detectStreak = 0;
-          clearStreak += 1;
-        }
-
-        if (appState === STATE_IDLE && modelReady) {
-          if (waitingForHandClear) {
-            if (clearStreak >= CLEAR_STREAK_REQUIRED) {
-              waitingForHandClear = false;
-              updateIdleBadge();
-            }
-          } else if (detectStreak >= DETECT_STREAK_REQUIRED) {
-            startFlow({ auto: true });
-          }
-        }
-      }
-
-      requestAnimationFrame(handDetectionLoop);
     }
 
     async function initApp() {
@@ -626,8 +412,6 @@
         return;
       }
 
-      initHandDetector();
-
       // Poll status backend sampai model selesai dimuat
       const timer = setInterval(async () => {
         try {
@@ -637,7 +421,7 @@
             clearInterval(timer);
             modelReady = true;
             recordBtn.disabled = false;
-            updateIdleBadge();
+            setBadge("Siap • Tekan SPASI", "#10b981", "#06281e");
           }
         } catch (_) {}
       }, 500);
@@ -708,28 +492,24 @@
       }
     }
 
-    async function startFlow({ auto = false } = {}) {
-      if (!modelReady || appState !== STATE_IDLE) return;
-      appState = STATE_COUNTDOWN;
+    async function startFlow() {
+      if (!modelReady || busy) return;
+      busy = true;
       recordBtn.disabled = true;
 
-      // 1. Countdown (0 dtk saat auto-trigger seperti cam.py, 3 dtk saat manual)
-      const countdownMs = auto ? AUTO_COUNTDOWN_MS : MANUAL_COUNTDOWN_MS;
-      if (countdownMs > 0) {
-        const cdStart = Date.now();
-        countdownEl.style.display = "flex";
-        while (true) {
-          const rem = countdownMs - (Date.now() - cdStart);
-          if (rem <= 0) break;
-          countdownEl.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
-          setBadge(`Bersiap... ${(rem / 1000).toFixed(1)} dtk`, "#f59e0b", "#291900");
-          await new Promise((r) => setTimeout(r, 80));
-        }
-        countdownEl.style.display = "none";
+      // 1. Countdown 3 detik
+      const cdStart = Date.now();
+      countdownEl.style.display = "flex";
+      while (true) {
+        const rem = COUNTDOWN_MS - (Date.now() - cdStart);
+        if (rem <= 0) break;
+        countdownEl.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
+        setBadge(`Bersiap... ${(rem / 1000).toFixed(1)} dtk`, "#f59e0b", "#291900");
+        await new Promise((r) => setTimeout(r, 80));
       }
+      countdownEl.style.display = "none";
 
       // 2. Rekam 2 detik
-      appState = STATE_RECORDING;
       recEl.style.display = "flex";
       recordBtn.textContent = "Merekam (2 dtk)...";
       recordBtn.style.background = "#ef4444";
@@ -742,17 +522,15 @@
         recEl.style.display = "none";
         setBadge("Gagal merekam", "#ef4444", "#ffffff");
         alert(err.message);
-        appState = STATE_IDLE;
+        busy = false;
         recordBtn.disabled = false;
         recordBtn.textContent = "Mulai Rekam (Spasi)";
         recordBtn.style.background = "#3b82f6";
-        updateIdleBadge();
         return;
       }
       recEl.style.display = "none";
 
       // 3. Kirim klip video ke backend API
-      appState = STATE_PROCESSING;
       recordBtn.textContent = "Memproses...";
       recordBtn.style.background = "#334155";
       setBadge("Memproses gerakan...", "#3b82f6", "#ffffff");
@@ -776,34 +554,19 @@
       } catch (err) {
         setBadge(err.message, "#ef4444", "#ffffff");
         heroSubEl.textContent = err.message;
+      } finally {
+        busy = false;
+        recordBtn.disabled = false;
+        recordBtn.textContent = "Mulai Rekam (Spasi)";
+        recordBtn.style.background = "#3b82f6";
       }
-
-      // 4. Tampilkan hasil sejenak (result_display = 2.5 dtk di cam.py), lalu tunggu tangan turun
-      appState = STATE_RESULT;
-      await new Promise((r) => setTimeout(r, RESULT_DISPLAY_MS));
-
-      waitingForHandClear = true;
-      detectStreak = 0;
-      clearStreak = 0;
-      appState = STATE_IDLE;
-      recordBtn.disabled = false;
-      recordBtn.textContent = "Mulai Rekam (Spasi)";
-      recordBtn.style.background = "#3b82f6";
-      updateIdleBadge();
     }
 
-    // autoTriggerToggle.addEventListener("change", () => {
-    //   waitingForHandClear = false;
-    //   detectStreak = 0;
-    //   clearStreak = 0;
-    //   updateIdleBadge();
-    // });
-
-    recordBtn.addEventListener("click", () => startFlow({ auto: false }));
+    recordBtn.addEventListener("click", startFlow);
     document.addEventListener("keydown", (e) => {
       if (e.code === "Space" && document.activeElement.tagName !== "BUTTON") {
         e.preventDefault();
-        startFlow({ auto: false });
+        startFlow();
       }
     });
 

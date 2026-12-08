@@ -12,7 +12,7 @@ import bisindo_core as core
 
 CONFIDENCE_THRESHOLD = 0.5
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = core.resource_path(str(BASE_DIR / "oke_peraga_1_2_3_prominence_head_96.h5"))
+MODEL_PATH = core.resource_path(str(BASE_DIR / "peraga_2_3_train_prominence_75.h5"))
 FRONTEND_FILE = BASE_DIR / "frontend" / "index.html"
 
 app = FastAPI(title="BISINDO Sign Detection API")
