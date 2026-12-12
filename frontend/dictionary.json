@@ -1,0 +1,98 @@
+[
+  {
+    "word": "AKU",
+    "category": "Kata Ganti",
+    "description": "Arahkan telapak tangan ke bagian tengah dada Anda sendiri dengan posisi telapak tangan menghadap ke dalam.",
+    "video": "./videos/aku.mp4"
+  },
+  {
+    "word": "APA",
+    "category": "Kata Tanya",
+    "description": "Sebelum menaikkan tangan, posisikan kedua telapak tangan ke arah bawah. Naikkan tangan lalu putar kedua tangan sehingga telapak menghadap ke atas, lakukan dengan ekspresi bertanya.",
+    "video": "./videos/apa.mp4"
+  },
+  {
+    "word": "BAGAIMANA",
+    "category": "Kata Tanya",
+    "description": "Sebelum menaikkan tangan, posisikan kedua telapak tangan ke arah atas. Naikkan kedua tangan di depan dada dengan telapak masih menghadap ke atas, lalu ayunkan telapak 2x.",
+    "video": "./videos/bagaimana.mp4"
+  },
+  {
+    "word": "BELAJAR",
+    "category": "Kata Kerja",
+    "description": "Bentuk tangan 'menunjuk' dan naikkan tangan di dahi samping, lalu gerakkan jari telunjuk 2x.",
+    "video": "./videos/belajar.mp4"
+  },
+  {
+    "word": "BERANGKAT",
+    "category": "Kata Kerja",
+    "description": "Angkat tangan ke atas dengan 4 jari tertutup selain induk jari. Gambar 'lingkaran' di udara dengan keempat jari yang tertutup, lalu ibaskan keempat jari ke atas.",
+    "video": "./videos/berangkat.mp4"
+  },
+  {
+    "word": "DATANG",
+    "category": "Kata Kerja",
+    "description": "Angkat jari telunjuk ke pojok atas, lalu tarik ke bawah hingga sejajar dengan dada.",
+    "video": "./videos/datang.mp4"
+  },
+  {
+    "word": "DIA",
+    "category": "Kata Ganti",
+    "description": "Gunakan jari telunjuk untuk menunjuk ke arah samping kanan atau kiri (jika dominan kiri) seolah merujuk pada orang lain.",
+    "video": "./videos/dia.mp4"
+  },
+  {
+    "word": "DIMANA",
+    "category": "Kata Tanya",
+    "description": "Gunakan telunjuk lalu angkat sejajar dengan dada. Tunjuk ke bawah menggunakan telunjuk 1x, lalu buka tangan dengan telapak menghadap ke atas. Lalu gerakkan telapak ke kanan dan kiri sebanyak 2x.",
+    "video": "./videos/dimana.mp4"
+  },
+  {
+    "word": "INGAT",
+    "category": "Kata Kerja",
+    "description": "Tutup semua jari kecuali telunjuk dan ibu jari. Tekuk sedikit telunjuk hingga setengah tertutup, lalu letakkan ibu jari di atas telunjuk. Angkat ke atas pelipis, dengan telunjuk menyentuh bagian atas pelipis dengan punggung ibu jari menghadap ke bawah. Putar pergelangan ke arah depan sehingga punggung ibu jari menghadap ke belakang kepala",
+    "video": "./videos/ingat.mp4",
+    "image": "./assets/tangan_ingat.png"
+  },
+  {
+    "word": "KAMU",
+    "category": "Kata Ganti",
+    "description": "Tutup keempat jari kecuali ibu jari, lalu arahkan tangan ke arah depan seperti sedang menawarkan sesuatu.",
+    "video": "./videos/kamu.mp4"
+  },
+  {
+    "word": "KAPAN",
+    "category": "Kata Tanya",
+    "description": "Posisikan semua ujung jari bersentuhan antar satu sama lain hingga membentuk bentuk seperti tempurung. Angkat tangan dengan posisi ujung jari menghadap ke atas, lalu buka tutup ujung jari sebanyak 2x.",
+    "video": "./videos/kapan.mp4"
+  },{
+    "word": "KITA",
+    "category": "Kata Ganti",
+    "description": "Bentuk gestur angka '2' dengan telunjuk dan jari tengah. Angkat sejajar dengan dada dengan kedua ujung jari menunjuk ke arah dada, lalu ayunkan kedua jari ke depan sebanayk 2x ayunan.",
+    "video": "./videos/kita.mp4"
+  },
+  {
+    "word": "MAKAN",
+    "category": "Kata Kerja",
+    "description": "Tutup keempat jari kecuali ibu jari. Angkat tangan ke arah mulut, lalu gerakkan tangan seolah sedang menyuapkan makanan.",
+    "video": "./videos/makan.mp4"
+  },
+  {
+    "word": "MENGAPA",
+    "category": "Kata Tanya",
+    "description": "Rapatkan keempat jari kecuali ibu jari. Letakkan keempat jari ke atas di sebelah dahi dengan keempat jari menyentuh dahi. Ayunkan tangan ke bawah seperti pada video.",
+    "video": "./videos/mengapa.mp4"
+  },
+  {
+    "word": "MEREKA",
+    "category": "Kata Ganti",
+    "description": "Gunakan telunjuk untk membuat gerakan lingkaran di udara.",
+    "video": "./videos/mereka.mp4"
+  },
+  {
+    "word": "SIAPA",
+    "category": "Kata Tanya",
+    "description": "Tutup keempat jari, kecuali ibu jari. Lalu usap dagu dengan ibu jari 2x.",
+    "video": "./videos/siapa.mp4"
+  }
+]

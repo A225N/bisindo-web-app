@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pengenal Kata BISINDO</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=10" />
 </head>
 
 <body>
@@ -13,19 +13,100 @@
         <div class="hero-banner__inner">
           <div>
             <h1>KataBISA</h1>
-            <p>Sistem pengenal kata dalam BISINDO (dialek Surabaya)</p>
+            <p>Sistem pengenal kata dalam BISINDO.</p>
           </div>
-          <div id="statusBadge" class="status-pill" role="status" aria-live="polite">
-            <span id="statusText">Memuat model...</span>
-          </div>
+
+          <nav class="mode-tabs" aria-label="Navigasi mode aplikasi">
+            <button id="tabGuide" type="button" class="mode-tab is-active" data-tab="guide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span>Petunjuk</span>
+            </button>
+            <button id="tabCamera" type="button" class="mode-tab" data-tab="camera">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+              <span>Deteksi Kamera</span>
+            </button>
+            <button id="tabDictionary" type="button" class="mode-tab" data-tab="dictionary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+              <span>Kamus Kata</span>
+            </button>
+          </nav>
+
+          <button id="openGuideBtn" type="button" class="help-icon-btn" title="Petunjuk Penggunaan" aria-label="Buka petunjuk penggunaan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </button>
         </div>
       </section>
   </header>
 
-  <main class="main-wrap" style="margin-top: 60px;">
-    <div class="grid">
+  <main class="main-wrap" style="margin-top: 28px;">
+    <section id="guideView" class="tab-panel is-active" aria-label="Petunjuk penggunaan">
+      <div class="card guide-card">
+        <div class="guide-header">
+          <div class="icon-badge icon-badge--blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="guide-title">Petunjuk Penggunaan</h2>
+            <p class="guide-subtitle">Ikuti langkah berikut sebelum mulai merekam gestur BISINDO</p>
+          </div>
+        </div>
+
+        <ol class="guide-steps">
+          <li class="guide-step">
+            <span class="guide-step__num">1</span>
+            <p class="guide-step__text">Pastikan setengah badan terlihat dengan jelas di dalam bingkai kamera</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step__num">2</span>
+            <p class="guide-step__text">Tekan <strong>'Mulai Rekam'</strong> jika ingin menerjemahkan gestur</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step__num">3</span>
+            <p class="guide-step__text">Setelah <strong>'Mulai Rekam'</strong> ditekan, akan ada hitung mundur selama <strong>3 detik</strong> untuk bersiap</p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step__num">4</span>
+            <p class="guide-step__text">Setelah hitung mundur selesai, peragakan gestur kata dalam <strong>BISINDO</strong> selama <strong>2 detik</strong></p>
+          </li>
+          <li class="guide-step">
+            <span class="guide-step__num">5</span>
+            <p class="guide-step__text">Contoh dan daftar kata yang dapat dikenali sistem ada pada <strong>'Kamus'</strong></p>
+          </li>
+        </ol>
+
+        <div class="guide-actions">
+          <button id="startCameraPageBtn" type="button" class="btn-primary guide-btn-primary">
+            Masuk ke Halaman Rekaman
+          </button>
+          <button id="openDictFromGuideBtn" type="button" class="btn-secondary">
+            Lihat Kamus Kata
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cameraView" class="tab-panel" hidden>
+      <div class="grid">
       <section class="card" aria-label="Kamera deteksi">
-        <div class="camera-frame">
+        <div id="cameraFrame" class="camera-frame">
           <video id="video" autoplay playsinline muted></video>
 
           <div id="countdownEl" class="countdown-overlay" aria-hidden="true">
@@ -39,10 +120,17 @@
           </div>
         </div>
 
-        <div class="camera-footer">
+        <div id="cameraFooter" class="camera-footer">
           <span>Hitung mundur 3 detik lalu rekam otomatis 2 detik</span>
           <span>Tekan <span class="kbd-chip">Spasi</span> untuk merekam</span>
         </div>
+
+        <!-- Preview sementara untuk mengecek hasil rotasi & crop -->
+        <!-- <div style="margin-top: 12px;">
+          <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">Preview Frame Terkirim (640x480):</div>
+          <canvas id="debugCanvas" width="320" height="240" style="width: 100%; max-width: 320px; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"></canvas>
+          <div id="debugInfo" style="font-size: 12px; color: #64748b; margin-top: 4px; font-family: monospace;">Menunggu kamera...</div>
+        </div> -->
       </section>
 
       <aside class="side-col">
@@ -62,7 +150,7 @@
 
           <button id="recordBtn" class="btn-primary" disabled>Mulai Rekam (Spasi)</button>
 
-          <label class="switch-box" for="mirrorToggle">
+          <label id="mirrorToggleBox" class="switch-box" for="mirrorToggle">
             <div>
               <div class="switch-box__label">Tangan dominan kiri</div>
               <div class="switch-box__hint">Sesuaikan untuk gerakan tangan kiri</div>
@@ -72,7 +160,7 @@
           </label>
         </section>
 
-        <section class="card" aria-label="Hasil prediksi">
+        <section id="resultCard" class="card" aria-label="Hasil prediksi">
           <div class="card-head">
             <div class="icon-badge icon-badge--green" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -123,9 +211,109 @@
         </section>
       </aside>
     </div>
+
+      <div id="guideTooltip" class="guide-tooltip" hidden role="dialog" aria-live="polite" aria-labelledby="guideTooltipTitle">
+        <div id="guideTooltipArrow" class="guide-tooltip__arrow" aria-hidden="true"></div>
+        <div class="guide-tooltip__meta">
+          <span id="guideTooltipStep" class="guide-tooltip__step">Langkah 1 / 6</span>
+          <button id="guideCloseBtn" type="button" class="guide-tooltip__close" aria-label="Tutup petunjuk">&times;</button>
+        </div>
+        <h3 id="guideTooltipTitle" class="guide-tooltip__title">Judul Petunjuk</h3>
+        <p id="guideTooltipDesc" class="guide-tooltip__desc">Deskripsi petunjuk.</p>
+        <div class="guide-tooltip__footer">
+          <div id="guideTooltipDots" class="guide-tooltip__dots" aria-label="Pilih langkah tutorial"></div>
+          <div class="guide-tooltip__btns">
+            <button id="guidePrevBtn" type="button" class="guide-tooltip__btn guide-tooltip__btn--ghost">Sebelumnya</button>
+            <button id="guideNextBtn" type="button" class="guide-tooltip__btn guide-tooltip__btn--primary">Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dictionaryView" class="tab-panel" hidden aria-label="Kamus Kata BISINDO">
+      <div class="card dict-toolbar">
+        <div class="dict-toolbar__top">
+          <div>
+            <h2 class="dict-heading">Kamus BISINDO (16 Kosakata)</h2>
+            <p class="dict-subheading">Klik kartu kata untuk melihat video peraga dan deskripsi gerakan.</p>
+          </div>
+          <div id="dictCount" class="dict-count">Menampilkan 16 kata</div>
+        </div>
+
+        <div class="dict-controls">
+          <div class="dict-search-wrap">
+            <svg class="dict-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              id="dictSearch"
+              type="search"
+              class="dict-search-input"
+              placeholder="Cari kata (misal: MAKAN, SIAPA)..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="dictFilters" class="dict-filters" role="group" aria-label="Filter kategori kata">
+            <button type="button" class="filter-chip is-active" data-category="Semua">Semua</button>
+            <button type="button" class="filter-chip" data-category="Kata Ganti">Kata Ganti</button>
+            <button type="button" class="filter-chip" data-category="Kata Tanya">Kata Tanya</button>
+            <button type="button" class="filter-chip" data-category="Kata Kerja">Kata Kerja</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dictGrid" class="dict-grid" aria-live="polite"></div>
+
+      <div id="dictEmpty" class="card dict-empty" hidden>
+        <div class="dict-empty__title">Kata tidak ditemukan</div>
+        <p class="dict-empty__desc">Coba ubah kata kunci pencarian atau pilih kategori "Semua".</p>
+      </div>
+    </section>
   </main>
 
-  <script src="./script.js"></script>
+  <!-- Modal Pemutar Video Peraga -->
+  <div id="dictModal" class="dict-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalWord">
+    <div id="dictModalBackdrop" class="dict-modal__backdrop"></div>
+    <div class="dict-modal__dialog">
+      <div class="dict-modal__header">
+        <div class="dict-modal__title-group">
+          <h3 id="modalWord" class="dict-modal__word">KATA</h3>
+          <span id="modalCategory" class="dict-badge">Kategori</span>
+        </div>
+        <button id="modalCloseBtn" type="button" class="btn-icon-close" aria-label="Tutup modal">&times;</button>
+      </div>
+
+      <div id="modalMediaRow" class="dict-modal__media-row">
+        <div class="dict-modal__video-wrap">
+          <video id="modalVideo" class="dict-modal__video" autoplay loop muted playsinline preload="none"></video>
+          <div id="modalVideoFallback" class="dict-modal__fallback" hidden>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 8-6 4 6 4V8Z"/>
+              <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+            <p id="modalFallbackText">Video peraga untuk kata ini belum tersedia.</p>
+          </div>
+        </div>
+
+        <div id="modalDescMedia" class="dict-modal__hand-card" hidden>
+          <div class="dict-modal__hand-wrap">
+            <img id="modalDescImg" class="dict-modal__hand-img" alt="" />
+          </div>
+          <div class="dict-modal__hand-label">Posisi Tangan</div>
+        </div>
+      </div>
+
+      <div class="dict-modal__desc-box">
+        <div class="dict-modal__desc-label">Cara Memperagakan</div>
+        <p id="modalDesc" class="dict-modal__desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js?v=10"></script>
 
 </body>
 </html>

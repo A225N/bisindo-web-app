@@ -13,7 +13,14 @@ import bisindo_core as core
 
 CONFIDENCE_THRESHOLD = 0.5
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = core.resource_path(str(BASE_DIR / "best_fit.h5"))
+DEFAULT_MODEL_FILE = (
+    "oke_peraga_2_3_4_train_gauss_93.h5"
+    if (BASE_DIR / "oke_peraga_2_3_4_train_gauss_93.h5").exists()
+    else "all_peraga_normal.h5"
+)
+MODEL_PATH = core.resource_path(
+    os.environ.get("MODEL_PATH", str(BASE_DIR / DEFAULT_MODEL_FILE))
+)
 FRONTEND_FILE = BASE_DIR / "frontend" / "index.html"
 
 app = FastAPI(title="BISINDO Sign Detection API")
