@@ -518,10 +518,14 @@ modalVideoEl.addEventListener("error", () => {
   modalVideoFallbackEl.hidden = false;
 });
 
+startCameraPageBtn.addEventListener("click", () => {
+  switchTab("camera");
+  openGuideTutorial(0);
+});
+
 tabGuideBtn.addEventListener("click", () => switchTab("guide"));
 tabCameraBtn.addEventListener("click", () => switchTab("camera"));
 tabDictionaryBtn.addEventListener("click", () => switchTab("dictionary"));
-startCameraPageBtn.addEventListener("click", () => switchTab("camera"));
 openDictFromGuideBtn.addEventListener("click", () => switchTab("dictionary"));
 
 dictSearchEl.addEventListener("input", (e) => {
@@ -558,7 +562,7 @@ const guideCloseBtn = document.getElementById("guideCloseBtn");
 const GUIDE_STEPS = [
   {
     targetId: "cameraFrame",
-    placement: "bottom",
+    placement: "right",
     title: "Posisi di Depan Kamera",
     desc: "Pastikan setengah badan terlihat dengan jelas di dalam bingkai kamera sebelum mulai merekam."
   },
@@ -640,13 +644,20 @@ function positionGuideTooltip() {
     top = Math.max(0, Math.min(top, Math.max(0, stageRect.height - tipHeight)));
     const arrowY = Math.max(18, Math.min(tipHeight - 28, relTop + targetRect.height / 2 - top - 6));
     guideTooltipEl.style.setProperty("--arrow-offset", `${arrowY}px`);
+  } else if (placement === "right") {
+    left = relLeft + targetRect.width + gap;
+    top = relTop + (targetRect.height - tipHeight) / 2;
+    top = Math.max(0, Math.min(top, Math.max(0, stageRect.height - tipHeight)));
+    const arrowY = Math.max(18, Math.min(tipHeight - 28, relTop + targetRect.height / 2 - top - 6));
+    guideTooltipEl.style.setProperty("--arrow-offset", `${arrowY}px`);
   } else if (placement === "top") {
     top = relTop - tipHeight - gap;
     left = relLeft + (targetRect.width - tipWidth) / 2;
     left = Math.max(0, Math.min(left, Math.max(0, stageRect.width - tipWidth)));
     const arrowX = Math.max(18, Math.min(tipWidth - 28, relLeft + targetRect.width / 2 - left - 6));
     guideTooltipEl.style.setProperty("--arrow-offset", `${arrowX}px`);
-  } else {
+  } 
+  else {
     placement = "bottom";
     top = relBottom + gap;
     left = relLeft + (targetRect.width - tipWidth) / 2;
