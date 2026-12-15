@@ -21,7 +21,8 @@
     "word": "BELAJAR",
     "category": "Kata Kerja",
     "description": "Bentuk tangan 'menunjuk' dan naikkan tangan di dahi samping, lalu gerakkan jari telunjuk 2x.",
-    "video": "./videos/belajar.mp4"
+    "video": "./videos/belajar.mp4",
+    "image": "./assets/tangan_belajar.png"
   },
   {
     "word": "BERANGKAT",
