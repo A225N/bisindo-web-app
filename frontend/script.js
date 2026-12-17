@@ -524,7 +524,10 @@ startCameraPageBtn.addEventListener("click", () => {
 });
 
 tabGuideBtn.addEventListener("click", () => switchTab("guide"));
-tabCameraBtn.addEventListener("click", () => switchTab("camera"));
+tabCameraBtn.addEventListener("click", () => {
+  switchTab("camera");
+  openGuideTutorial(0);
+});
 tabDictionaryBtn.addEventListener("click", () => switchTab("dictionary"));
 openDictFromGuideBtn.addEventListener("click", () => switchTab("dictionary"));
 
@@ -685,7 +688,7 @@ function renderGuideStep(index) {
 
   guidePrevBtn.hidden = currentGuideStep === 0;
   const isLast = currentGuideStep === GUIDE_STEPS.length - 1;
-  guideNextBtn.textContent = isLast ? "Selesai ✓" : "Berikutnya →";
+  guideNextBtn.textContent = isLast ? "Selesai" : "Berikutnya";
 
   guideTooltipDotsEl.innerHTML = "";
   GUIDE_STEPS.forEach((_, idx) => {
