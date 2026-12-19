@@ -11,6 +11,7 @@ const videoEl = document.getElementById("video");
 const badgeEl = document.getElementById("statusBadge");
 const statusTextEl = document.getElementById("statusText");
 const recordBtn = document.getElementById("recordBtn");
+const flipCamBtn = document.getElementById("flipCamBtn");
 const mirrorToggle = document.getElementById("mirrorToggle");
 const countdownEl = document.getElementById("countdownEl");
 const countdownNumEl = document.getElementById("countdownNum");
@@ -27,6 +28,7 @@ const procCtx = procCanvas.getContext("2d", { alpha: false });
 
 let camStream = null;
 let camInitStarted = false;
+let currentFacing = "user";
 let processedStream = null;
 let rafId = null;
 let modelReady = false;
@@ -140,22 +142,52 @@ function renderFrameToCanvas() {
   rafId = requestAnimationFrame(renderFrameToCanvas);
 }
 
+async function openCamera(facingMode) {
+  // Stop track lama dulu: banyak HP Android gagal membuka 2 kamera sekaligus
+  if (camStream) {
+    camStream.getTracks().forEach((t) => t.stop());
+    camStream = null;
+  }
+
+  const baseVideo = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { ...baseVideo, facingMode: { exact: facingMode } },
+      audio: false,
+    });
+  } catch (_) {
+    // Fallback ke ideal jika device tidak mendukung exact facingMode
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { ...baseVideo, facingMode: { ideal: facingMode } },
+      audio: false,
+    });
+  }
+
+  videoEl.srcObject = camStream;
+  await videoEl.play();
+
+  // Mirror CSS hanya untuk preview kamera depan; frame mentah ke procCanvas/model tetap non-mirror
+  // (kecuali jika user mengaktifkan mirrorToggle untuk tangan dominan kiri).
+  const track = camStream.getVideoTracks()[0];
+  const actualFacing = track?.getSettings?.().facingMode || facingMode;
+  currentFacing = actualFacing;
+  videoEl.classList.toggle("is-rear", actualFacing === "environment");
+
+  if (flipCamBtn) {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    flipCamBtn.hidden = cams.length < 2; // laptop 1 webcam: tombol tersembunyi
+  }
+}
+
 async function startCamera() {
   if (camInitStarted) return;
   camInitStarted = true;
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-        facingMode: "user",
-      },
-      audio: false,
-    });
-    videoEl.srcObject = camStream;
-    await videoEl.play();
+    await openCamera(currentFacing);
 
-    processedStream = procCanvas.captureStream(TARGET_FPS);
+    if (!processedStream) {
+      processedStream = procCanvas.captureStream(TARGET_FPS);
+    }
     if (!rafId) {
       renderFrameToCanvas();
     }
@@ -314,6 +346,24 @@ async function startFlow() {
     busy = false;
     setBtn("Mulai Rekam (Spasi)", "default", false);
   }
+}
+
+if (flipCamBtn) {
+  flipCamBtn.addEventListener("click", async () => {
+    if (busy || !camInitStarted) return; // jangan ganti kamera saat countdown/rekam
+    const prev = currentFacing;
+    const next = prev === "user" ? "environment" : "user";
+    flipCamBtn.disabled = true;
+    try {
+      await openCamera(next);
+    } catch (err) {
+      currentFacing = prev;
+      await openCamera(prev).catch(() => {});
+      alert("Gagal mengganti kamera: " + err.message);
+    } finally {
+      flipCamBtn.disabled = false;
+    }
+  });
 }
 
 recordBtn.addEventListener("click", startFlow);
